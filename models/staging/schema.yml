@@ -1,0 +1,98 @@
+version: 2
+
+# these four tables live in bigquery-public-data and I want to reference them in my models
+
+# Instead of hardcoding bigquery-public-data.stackoverflow.posts_questions in every SQL file,
+# use {{ source('stackoverflow', 'posts_questions') }} and dbt resolves the full path automatically.
+
+# The two arguments map to:
+# First argument 'stackoverflow' — the name: you gave the source in schema.yml
+# Second argument 'posts_questions' — the specific table name
+
+sources:
+  - name: stackoverflow
+    description: "Raw Stack Overflow public dataset hosted in BigQuery"
+    database: bigquery-public-data
+    schema: stackoverflow
+    tables:
+      - name: posts_questions
+        description: "All questions posted on Stack Overflow"
+      - name: users
+        description: "All registered Stack Overflow users"
+      - name: votes
+        description: "All votes cast on posts"
+      - name: comments
+        description: "All comments made on posts"
+
+models:
+  - name: stg_questions
+    description: "Cleaned and renamed questions from Stack Overflow source"
+    columns:
+      - name: question_id
+        description: "Unique identifier for each question"
+        tests:
+          - unique
+          - not_null
+      - name: question_title
+        description: "Title of the question"
+      - name: score
+        description: "Net score of the question based on upvotes and downvotes"
+        tests:
+          - not_null
+      - name: user_id
+        description: "ID of the user who posted the question. Null for anonymous or deleted users."
+        tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: view_count
+        description: "Number of times the question has been viewed"
+      - name: answer_count
+        description: "Number of answers the question has received"
+      - name: tags
+        description: "Pipe-delimited list of tags associated with the question"
+      - name: creation_date
+        description: "Timestamp when the question was created"
+
+  - name: stg_users
+    description: "Cleaned and renamed users from Stack Overflow source"
+    columns:
+      - name: user_id
+        description: "Unique identifier for each user"
+        tests:
+          - unique
+          - not_null
+      - name: display_name
+        description: "Public display name of the user"
+      - name: reputation
+        description: "User reputation score earned through community contributions"
+      - name: location
+        description: "Self-reported location of the user. Frequently null."
+
+  - name: stg_votes
+    description: "Cleaned and renamed votes from Stack Overflow source"
+    columns:
+      - name: vote_id
+        description: "Unique identifier for each vote"
+        tests:
+          - unique
+          - not_null
+      - name: post_id
+        description: "ID of the post that was voted on"
+      - name: vote_type_id
+        description: "Type of vote. 2 = upvote, 3 = downvote"
+
+  - name: stg_comments
+    description: "Cleaned and renamed comments from Stack Overflow source"
+    columns:
+      - name: comment_id
+        description: "Unique identifier for each comment"
+        tests:
+          - unique
+          - not_null
+      - name: post_id
+        description: "ID of the post the comment was made on"
+      - name: score
+        description: "Net score of the comment"
+      - name: comment_text
+        description: "Full text content of the comment"
