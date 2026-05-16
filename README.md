@@ -5,10 +5,12 @@ on Google BigQuery across staging, intermediate, and mart layers.
 
 ## Project Structure
 
+```
 models/
-├── staging/          # 1:1 with source tables, light cleaning and renaming
-├── intermediate/     # joins and business logic
-└── marts/            # final consumption layer, materialized as tables
+├── staging/        # 1:1 with source tables, light cleaning and renaming
+├── intermediate/   # joins and business logic
+└── marts/          # final consumption layer, materialized as tables
+```
 
 ## Models
 
